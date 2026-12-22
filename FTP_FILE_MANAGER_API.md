@@ -33,7 +33,7 @@ Response:
 }
 ```
 
-The service must calculate sizes, classify conservatively, and default `canDelete` to false. Do not infer that an item is safe just because it is large or unfamiliar. Only expose deletion for specifically recognized optional content, and never for system, database, license, account, savedata, trophy, or base-game files.
+The service must calculate sizes, classify conservatively, and default `canDelete` to false. In the first release, keep `canDelete` false for every item; the UI can display scan results but no deletion is enabled. Do not infer that an item is safe just because it is large or unfamiliar. A later release may expose deletion only for specifically recognized optional content after separate security review, and never for system, database, license, account, savedata, trophy, or base-game files.
 
 ## Delete endpoint
 `POST /api/storage/delete`
@@ -61,4 +61,5 @@ The service must:
 ## Current implementation status
 - Browser UI: scan view and per-item confirmation flow added.
 - Local service: not yet implemented.
-- Real FTP scan or deletion: not available until the PS4-side service exists and serves this UI/API from the same origin.
+- Real FTP scan: not available until the PS4-side service exists and serves this UI/API from the same origin.
+- Deletion: disabled for the first release; service must return `canDelete:false` for all entries.
