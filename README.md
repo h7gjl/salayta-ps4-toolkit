@@ -46,3 +46,15 @@ GitHub Pages يستضيف ملفات الواجهة فقط. لا يستطيع ت
 https://h7gjl.github.io/salayta-ps4-toolkit/
 
 هذا الرابط يعرض الواجهة فقط إلى أن يتم بناء الوكيل المحلي وتشغيله على PS4.
+
+## Native PS4 application (PKG)
+
+The project now has a native SDL2 application shell under `src/main.cpp`, an OpenOrbis `Makefile`, and a GitHub Actions workflow at `.github/workflows/build-pkg.yml`. Pushes to native-app paths trigger a cloud build and upload the PKG and EBOOT as workflow artifacts.
+
+Current native build is an **early UI shell**:
+- Native PS4 window and controller navigation.
+- Overview, diagnostics, storage, add-on and settings screens.
+- Explicitly marks live system and file APIs as pending; it does not fabricate results.
+- No filesystem deletion or write operations.
+
+A successful CI build proves packaging, not runtime compatibility. The PKG must still be installed and tested on the target PS4 Pro / firmware 12.52 / GoldHEN 2.4b18.14. The native diagnostics, FTP read-only scanner and storage APIs remain future implementation work.
