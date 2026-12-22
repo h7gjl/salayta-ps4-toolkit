@@ -5,7 +5,7 @@
 
 static const int W = 1920, H = 1080;
 static SDL_Window *window = nullptr;
-static SDL_Renderer *renderer = nullptr;\nstatic SDL_Surface *windowSurface = nullptr;
+static SDL_Renderer *renderer = nullptr;\nstatic SDL_Surface *windowSurface = nullptr;\nstatic SDL_Surface *windowSurface = nullptr;
 static int page = 0, selected = 0;
 static bool running = true;
 static const char *nav[] = {"OVERVIEW", "DIAGNOSTICS", "STORAGE", "ADD-ONS", "SETTINGS"};
@@ -75,7 +75,7 @@ static void draw(){
  else if(page==3)drawGeneric("ADD-ON INSPECTOR","GAME ADD-ON SCAN IS NOT CONNECTED","NO GAME FILES HAVE BEEN READ");
  else drawGeneric("SETTINGS","SALAYTA PS4 TOOLKIT  -  VERSION 0.1.0","TARGET: PS4 PRO / FIRMWARE 12.52");
  rect(0,1030,1920,50,12,20,34);text("SALAYTA PROJECT",70,1045,2,110,140,165);text("BUILD 0.1.0",1650,1045,2,110,140,165);
- SDL_RenderPresent(renderer);
+ 
 }
 int main(int argc,char **argv){
  (void)argc;(void)argv;
