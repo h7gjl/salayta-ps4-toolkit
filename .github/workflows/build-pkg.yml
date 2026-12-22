@@ -1,0 +1,66 @@
+name: Build SALAYTA PS4 PKG
+on:
+  push:
+    paths:
+      - 'src/**'
+      - 'sce_sys/**'
+      - 'Makefile'
+      - '.github/workflows/build-pkg.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make curl libicu-dev clang lld python3-pil
+      - name: Install libssl1.1 for PkgTool
+        run: |
+          base="http://security.ubuntu.com/ubuntu/pool/main/o/openssl/"
+          ver="$(curl -s "$base" | grep -oE 'libssl1\.1_1\.1\.1f-[0-9a-z.~+]+_amd64\.deb' | sed -E 's/^libssl1\.1_(.*)_amd64\.deb$/\1/' | sort -V | tail -1)"
+          curl -sSL -o libssl1.1.deb "${base}libssl1.1_${ver}_amd64.deb"
+          sudo dpkg -i libssl1.1.deb || sudo apt-get install -f -y
+      - name: Install OpenOrbis Toolchain
+        run: |
+          curl -sSL https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz -o oo.tar.gz
+          mkdir -p "$HOME/oo"
+          tar -xzf oo.tar.gz -C "$HOME/oo"
+          OO_ROOT="$(dirname "$(find "$HOME/oo" -name link.x | head -1)")"
+          echo "OO_PS4_TOOLCHAIN=$OO_ROOT" >> "$GITHUB_ENV"
+      - name: Generate package icon
+        run: |
+          mkdir -p sce_sys/about
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          im=Image.new("RGB",(512,512),(8,13,23))
+          d=ImageDraw.Draw(im)
+          d.rounded_rectangle((28,28,484,484),radius=72,outline=(47,119,190),width=12)
+          d.rounded_rectangle((72,72,440,440),radius=52,fill=(17,30,49),outline=(40,85,125),width=4)
+          d.text((110,175),"SALAYTA",fill=(105,195,245),stroke_width=1)
+          d.text((110,235),"PS4 TOOLKIT",fill=(230,238,248))
+          d.line((110,300,402,300),fill=(47,119,190),width=8)
+          d.text((110,330),"DIAGNOSTICS",fill=(130,165,195))
+          im.save("sce_sys/icon0.png")
+          PY
+      - name: Stage required OpenOrbis metadata
+        run: |
+          RS="$(find "$OO_PS4_TOOLCHAIN" -name right.sprx | head -1)"
+          test -n "$RS"
+          cp "$RS" sce_sys/about/right.sprx
+      - name: Build PKG
+        run: |
+          CLANG="$(find "$OO_PS4_TOOLCHAIN" -type f -name clang | head -1)"
+          CLANGXX="$(find "$OO_PS4_TOOLCHAIN" -type f -name clang++ | head -1)"
+          LLD="$(find "$OO_PS4_TOOLCHAIN" -type f -name ld.lld | head -1)"
+          make CC="${CLANG:-clang}" CXX="${CLANGXX:-clang++}" LD="${LLD:-ld.lld}"
+      - name: Upload PKG and EBOOT
+        uses: actions/upload-artifact@v4
+        with:
+          name: SALAYTA-PS4-TOOLKIT-PKG
+          path: |
+            *.pkg
+            eboot.bin
+          if-no-files-found: error
+          retention-days: 30
