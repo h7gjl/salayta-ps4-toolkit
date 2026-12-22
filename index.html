@@ -18,8 +18,9 @@
 <section class="panel connect">
 <h2>اتصال خدمة الفحص على PS4</h2>
 <p class="hint">هذه الصفحة تتوقع أن تُفتح من خادم الفحص المحلي على السوني نفسه. الاتصال يستخدم نفس عنوان الصفحة لتجنب مشاكل اختلاف النطاق وقيود المتصفح.</p>
-<div class="connect-row"><button class="connect-btn" id="connectBtn" type="button">فحص الاتصال المحلي</button><span class="connect-state" id="connectState">لم يتم الاتصال بخدمة الفحص بعد</span></div>
+<div class="connect-row"><button class="connect-btn" id="connectBtn" type="button">فحص الاتصال المحلي</button><button class="connect-btn" id="diagnoseBtn" type="button">تشخيص مباشر</button><span class="connect-state" id="connectState">لم يتم الاتصال بخدمة الفحص بعد</span></div>
 <div class="live-data" id="liveData" hidden></div>
+<div class="scan-results" id="diagnosticResults" aria-live="polite"></div>
 <p class="hint" id="connectHint">حاليا هذه نسخة الواجهة المستضافة. نحتاج تثبيت خدمة الفحص المحلية على PS4 قبل ظهور بيانات الجهاز الحقيقية.</p>
 </section>
 <section class="panel cleanup">
@@ -39,7 +40,7 @@
 <div class="field wide"><label for="details" id="detailsLabel">تفاصيل إضافية (اختياري)</label><input id="details" placeholder="اكتب رمز الخطأ أو متى تظهر المشكلة"></div>
 </div><button class="run" id="runBtn" type="button">ابدأ التشخيص</button><p class="hint" id="hint">النتائج إرشادية وتعتمد على المعلومات التي تدخلها. لا تنفذ تغييرات على الجهاز.</p></div>
 <aside class="panel"><div class="status"><span class="dot"></span><span id="ready">جاهز للفحص</span></div><div class="result" id="result" aria-live="polite"></div><div class="empty" id="empty">سيظهر هنا ملخص الفحص وخطوات التحقق المقترحة بعد إدخال المعلومات والضغط على «ابدأ التشخيص».</div></aside>
-</section><div class="footer">SALAYTA • Community diagnostic assistant • v0.1.0</div>
+</section><div class="footer">SALAYTA • Community diagnostic assistant • v0.2.0</div>
 </main>
 <script>
 const $=id=>document.getElementById(id);let en=false;
@@ -49,6 +50,26 @@ $("langBtn").addEventListener("click",()=>{en=!en;setLang()});
 $("runBtn").addEventListener("click",()=>{const symptom=$("symptom").value,model=$("model").value,fw=$("firmware").value.trim(),hen=$("hen").value.trim(),details=$("details").value.trim();let title="",steps=[];const ar={boot:["فحص الإقلاع والطاقة",["افصل ملحقات USB والأجهزة الخارجية ثم جرّب التشغيل.","تحقق من كابل الطاقة ومقبس الكهرباء والتهوية.","إذا تكرر الإطفاء، أوقف التجارب المتكررة وافحص الجهاز لدى فني."]],hen:["فحص تشغيل GoldHEN",["تحقق من توافق إصدار GoldHEN مع إصدار النظام ومصدر الاستضافة.","تأكد من صحة تاريخ ووقت الجهاز واتصال الشبكة إذا كانت طريقة التفعيل تتطلب ذلك.","جرّب إعادة تشغيل كاملة ثم استخدم مصدر Payload موثوق ومتوافق."]],network:["فحص الشبكة وDNS",["اختبر الاتصال من إعدادات الشبكة في PS4.","أعد إعداد DNS إلى تلقائي مؤقتا لعزل مشكلة DNS مخصص.","تحقق من الراوتر والاتصال قبل تغيير إعدادات أخرى."]],game:["فحص تجمد الألعاب",["تحقق من مساحة التخزين وتحديث اللعبة والنظام.","جرّب تشغيل اللعبة دون إضافات أو ملفات تعديل لتحديد التعارض.","إذا كانت المشكلة بلعبة واحدة فقط، افحص ملفاتها وبياناتها قبل حذف أي شيء."]],storage:["فحص التخزين وUSB",["جرّب منفذ USB آخر وكابلا يدعم نقل البيانات.","تحقق من نظام تهيئة وحدة USB ومتطلبات الأداة المستخدمة.","لا تهيئ وحدة التخزين قبل نسخ الملفات المهمة احتياطيا."]],other:["فحص أولي عام",["دوّن رمز الخطأ كما يظهر حرفيا.","حدد هل المشكلة تحدث دائما أم بعد إجراء معين.","غيّر عاملا واحدا فقط في كل تجربة حتى تعرف السبب."]]};const enData={boot:["Boot and power checks",["Disconnect USB accessories and external devices, then try again.","Check the power cable, outlet, and ventilation.","If shutdowns continue, stop repeated attempts and have the console inspected."]],hen:["GoldHEN loading checks",["Verify that the GoldHEN build matches your firmware and host source.","Check the console date and time and network if your activation method requires them.","Fully restart, then use a trusted compatible payload source."]],network:["Network and DNS checks",["Test the connection in PS4 Network Settings.","Temporarily set DNS to automatic to isolate custom DNS issues.","Check the router and connection before changing other settings."]],game:["Game freeze checks",["Check free storage and available game/system updates.","Try launching without add-ons or mods to isolate conflicts.","If only one game is affected, inspect its files and data before deleting anything."]],storage:["Storage and USB checks",["Try another USB port and a data-capable cable.","Check the USB format requirements of the tool being used.","Back up important files before formatting any storage."]],other:["General initial checks",["Record the exact error code.","Note whether the issue is constant or follows a specific action.","Change one variable at a time to isolate the cause."]]};const data=en?enData:ar;[title,steps]=data[symptom];$("empty").style.display="none";$("result").classList.add("show");$("result").innerHTML="<h3>"+title+"</h3><p>"+(en?"Device: ":"الجهاز: ")+model+" • Firmware: "+(fw||"—")+" • GoldHEN: "+(hen||"—")+"</p><ul>"+steps.map(s=>"<li>"+s+"</li>").join("")+"</ul>"+(details?"<p>"+(en?"Your note: ":"ملاحظتك: ")+escapeHtml(details)+"</p>":"")+"<p class='hint'>"+(en?"Advisory only — no live hardware access.":"هذه نتيجة إرشادية فقط — لا يوجد وصول مباشر لمكونات الجهاز.")+"</p>";});
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 $("connectBtn").addEventListener("click",async()=>{const state=$("connectState"),hint=$("connectHint"),box=$("liveData");state.className="connect-state";state.textContent="جار فحص خدمة الجهاز...";hint.textContent="يتم طلب /api/status من نفس الخادم الذي يعرض الصفحة.";box.hidden=true;try{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),5000);const response=await fetch("/api/status",{method:"GET",headers:{"Accept":"application/json"},cache:"no-store",signal:controller.signal});clearTimeout(timer);if(!response.ok)throw new Error("HTTP "+response.status);const data=await response.json();if(data.ok!==true)throw new Error("Unknown service response");state.className="connect-state ok";state.textContent="تم الاتصال بخدمة الفحص";hint.textContent="وصلت استجابة حقيقية من الخدمة المحلية.";const items=[["الجهاز",data.model||"غير متاح"],["النظام",data.firmware||"غير متاح"],["GoldHEN",data.goldhen||"غير متاح"],["مدة التشغيل",data.uptime||"غير متاح"]];box.innerHTML=items.map(([k,v])=>"<div>"+escapeHtml(k)+"<b>"+escapeHtml(String(v))+"</b></div>").join("");box.hidden=false;}catch(e){state.className="connect-state bad";state.textContent="لم يتم العثور على خدمة فحص محلية";hint.textContent="هذا طبيعي حاليا لأن الموقع ما زال مستضافا على GitHub Pages ولم نثبت خادم الفحص على PS4. لا تدخل IP أو منفذ GoldHEN 9090 هنا؛ هذا المنفذ ليس واجهة HTTP للفحص.";}});
+
+// Live diagnostics: only render checks actually returned by the local agent.
+$("diagnoseBtn").addEventListener("click",async()=>{
+ const state=$("connectState"),list=$("diagnosticResults");
+ state.className="connect-state";state.textContent="جار طلب التشخيص المباشر...";list.innerHTML="";
+ try{
+  const r=await fetch("/api/diagnostics",{method:"GET",headers:{"Accept":"application/json"},cache:"no-store"});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const data=await r.json();if(data.ok!==true||!Array.isArray(data.checks))throw new Error("Invalid diagnostics response");
+  const labels={available:"متاح",warning:"تحذير",unavailable:"غير متاح",unknown:"غير معروف"};
+  data.checks.forEach(check=>{
+   const row=document.createElement("div");row.className="file-row";
+   const info=document.createElement("div"),name=document.createElement("b"),summary=document.createElement("small"),detail=document.createElement("small");
+   name.textContent=String(check.label||check.id||"فحص");summary.textContent=String(check.summary||"لا يوجد ملخص");
+   detail.textContent=(labels[check.status]||"غير معروف")+(check.detail?" • "+String(check.detail):"");
+   info.append(name,summary,detail);row.appendChild(info);list.appendChild(row);
+  });
+  state.className="connect-state ok";state.textContent="اكتمل التشخيص المباشر — "+data.checks.length+" فحص";
+ }catch(err){state.className="connect-state bad";state.textContent="تعذر التشخيص المباشر: خدمة الجهاز غير متاحة أو لا تدعم /api/diagnostics.";}
+});
 
 // File manager: the local agent performs FTP reads; the browser never speaks raw FTP.
 $("scanFilesBtn").addEventListener("click",async()=>{
