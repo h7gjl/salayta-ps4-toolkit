@@ -5,7 +5,8 @@
 
 static const int W = 1920, H = 1080;
 static SDL_Window *window = nullptr;
-static SDL_Renderer *renderer = nullptr;\nstatic SDL_Surface *windowSurface = nullptr;\nstatic SDL_Surface *windowSurface = nullptr;
+static SDL_Renderer *renderer = nullptr;
+static SDL_Surface *windowSurface = nullptr;
 static int page = 0, selected = 0;
 static bool running = true;
 static const char *nav[] = {"OVERVIEW", "DIAGNOSTICS", "STORAGE", "ADD-ONS", "SETTINGS"};
@@ -82,8 +83,8 @@ int main(int argc,char **argv){
  if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_JOYSTICK)!=0)return 1;
  window=SDL_CreateWindow("SALAYTA PS4 TOOLKIT",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,W,H,0);
  if(!window){SDL_Quit();return 2;}
- renderer=SDL_CreateRenderer(window,-1,SDL_RENDERER_SOFTWARE);
- if(!renderer){SDL_Surface *s=SDL_GetWindowSurface(window);renderer=SDL_CreateSoftwareRenderer(s);}
+ windowSurface=SDL_GetWindowSurface(window);
+ renderer=SDL_CreateSoftwareRenderer(windowSurface);
  if(!renderer){SDL_DestroyWindow(window);SDL_Quit();return 3;}
  if(SDL_NumJoysticks()>0)SDL_JoystickOpen(0);
  while(running){
@@ -92,9 +93,11 @@ int main(int argc,char **argv){
    if(e.type==SDL_QUIT)running=false;
    
    if(e.type==SDL_JOYBUTTONDOWN){
+    if(e.jbutton.button==11)page=(page+navCount-1)%navCount;
+    if(e.jbutton.button==12)page=(page+1)%navCount;
     if(e.jbutton.button==0){selected=page;}
     if(e.jbutton.button==1){page=0;}
-    if(e.jbutton.button==6)running=false;
+    if(e.jbutton.button==9)running=false;
    }
    if(e.type==SDL_KEYDOWN){if(e.key.keysym.sym==SDLK_UP)page=(page+navCount-1)%navCount;if(e.key.keysym.sym==SDLK_DOWN)page=(page+1)%navCount;if(e.key.keysym.sym==SDLK_ESCAPE)running=false;}
   }
