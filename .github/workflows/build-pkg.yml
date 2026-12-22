@@ -18,10 +18,10 @@ jobs:
           sudo apt-get install -y make curl libicu-dev clang lld python3-pil
       - name: Install libssl1.1 for PkgTool
         run: |
-          base="http://security.ubuntu.com/ubuntu/pool/main/o/openssl/"
-          ver="$(curl -s "$base" | grep -oE 'libssl1\.1_1\.1\.1f-[0-9a-z.~+]+_amd64\.deb' | sed -E 's/^libssl1\.1_(.*)_amd64\.deb$/\1/' | sort -V | tail -1)"
-          curl -sSL -o libssl1.1.deb "${base}libssl1.1_${ver}_amd64.deb"
-          sudo dpkg -i libssl1.1.deb || sudo apt-get install -f -y
+          url="https://cdn-aws.deb.debian.org/debian/pool/main/o/openssl/libssl1.1_1.1.1w-0+deb11u1_amd64.deb"
+          curl --fail --location --silent --show-error "$url" -o libssl1.1.deb
+          echo "dcc68a543de6cb955a57077b66dcdb15f61d1e31e072f2c6cc4082c37da1b00d  libssl1.1.deb" | sha256sum --check
+          sudo dpkg -i libssl1.1.deb
       - name: Install OpenOrbis Toolchain
         run: |
           curl -sSL https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz -o oo.tar.gz
