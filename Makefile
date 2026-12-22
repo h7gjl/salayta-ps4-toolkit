@@ -1,7 +1,7 @@
 TITLE       := SALAYTA PS4 TOOLKIT
 VERSION     := 01.00
 TITLE_ID    := SLAY00001
-CONTENT_ID  := IV0000-SLAY00001_00-SALAYTATOOLKIT000
+CONTENT_ID  := IV0000-SLAY00001_00-SALAYTATOOLKIT00
 
 TOOLCHAIN   := $(OO_PS4_TOOLCHAIN)
 PKGDIR      := $(TOOLCHAIN)/bin/linux
@@ -27,7 +27,7 @@ $(BUILD)/%.o: $(SRC)/%.cpp | $(BUILD)
 	$(CXX) $(CXXFLAGS) -o $@ $<
 eboot.bin: $(OBJS)
 	$(LD) $(OBJS) -o $(BUILD)/salayta.elf $(LDFLAGS)
-	$(PKGDIR)/create-fself -in=$(BUILD)/salayta.elf -out=$(BUILD)/salayta.oelf --eboot "eboot.bin" --paid 0x3100000000000001
+	$(PKGDIR)/create-fself -in=$(BUILD)/salayta.elf -out=$(BUILD)/salayta.oelf --eboot "eboot.bin" --paid 0x3800000000000011
 sce_sys/param.sfo: Makefile
 	$(PKGDIR)/PkgTool.Core sfo_new $@
 	$(PKGDIR)/PkgTool.Core sfo_setentry $@ APP_TYPE --type Integer --maxsize 4 --value 1
