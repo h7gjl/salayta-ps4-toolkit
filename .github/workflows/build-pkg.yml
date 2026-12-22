@@ -51,6 +51,7 @@ jobs:
           cp "$RS" sce_sys/about/right.sprx
       - name: Build PKG
         run: |
+          export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
           CLANG="$(find "$OO_PS4_TOOLCHAIN" -type f -name clang | head -1)"
           CLANGXX="$(find "$OO_PS4_TOOLCHAIN" -type f -name clang++ | head -1)"
           LLD="$(find "$OO_PS4_TOOLCHAIN" -type f -name ld.lld | head -1)"
