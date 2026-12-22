@@ -5,7 +5,7 @@
 
 static const int W = 1920, H = 1080;
 static SDL_Window *window = nullptr;
-static SDL_Renderer *renderer = nullptr;
+static SDL_Renderer *renderer = nullptr;\nstatic SDL_Surface *windowSurface = nullptr;
 static int page = 0, selected = 0;
 static bool running = true;
 static const char *nav[] = {"OVERVIEW", "DIAGNOSTICS", "STORAGE", "ADD-ONS", "SETTINGS"};
@@ -90,7 +90,7 @@ int main(int argc,char **argv){
   SDL_Event e;
   while(SDL_PollEvent(&e)){
    if(e.type==SDL_QUIT)running=false;
-   if(e.type==SDL_JOYHATMOTION){if(e.jhat.value&SDL_HAT_UP)page=(page+navCount-1)%navCount;if(e.jhat.value&SDL_HAT_DOWN)page=(page+1)%navCount;}
+   
    if(e.type==SDL_JOYBUTTONDOWN){
     if(e.jbutton.button==0){selected=page;}
     if(e.jbutton.button==1){page=0;}
@@ -98,7 +98,7 @@ int main(int argc,char **argv){
    }
    if(e.type==SDL_KEYDOWN){if(e.key.keysym.sym==SDLK_UP)page=(page+navCount-1)%navCount;if(e.key.keysym.sym==SDLK_DOWN)page=(page+1)%navCount;if(e.key.keysym.sym==SDLK_ESCAPE)running=false;}
   }
-  draw();SDL_Delay(16);
+  draw();SDL_UpdateWindowSurface(window);SDL_Delay(16);
  }
  SDL_DestroyRenderer(renderer);SDL_DestroyWindow(window);SDL_Quit();return 0;
 }
