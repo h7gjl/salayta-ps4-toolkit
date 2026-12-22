@@ -45,6 +45,35 @@ Return only information the service can safely and reliably obtain. Suggested sh
 
 Allowed status values: `available`, `warning`, `unavailable`, `unknown`.
 
+
+## Live diagnostics endpoint
+
+### GET /api/diagnostics
+
+Return only checks the local service actually performed:
+
+```json
+{
+  "ok": true,
+  "checks": [
+    {
+      "id": "ftp",
+      "label": "GoldHEN FTP",
+      "status": "available",
+      "summary": "Local FTP service responded"
+    },
+    {
+      "id": "storage",
+      "label": "Storage",
+      "status": "unknown",
+      "summary": "Storage information is not available"
+    }
+  ]
+}
+```
+
+Allowed status values: `available`, `warning`, `unavailable`, `unknown`. The UI displays returned checks; it does not infer or fabricate hardware telemetry.
+
 ## Safety and implementation notes
 
 - Do not treat GoldHEN BinLoader port 9090 as an HTTP API. It is a binary payload loader.
